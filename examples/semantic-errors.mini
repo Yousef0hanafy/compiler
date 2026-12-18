@@ -1,0 +1,7 @@
+int x = true;
+print(unknown);
+bool flag = false;
+flag = 12;
+while (x) {
+  print(x);
+}

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>CompilerLab — MiniLang Workbench</title><style>/*STYLE*/</style></head>
+<body>
+<header class="top"><div class="brand"><span class="logo">&lt;/&gt;</span><div>CompilerLab<small>MiniLang Workbench</small></div></div><div class="top-actions"><select id="example" aria-label="Load example"><option value="basic">Arithmetic</option><option value="loop">Control flow</option><option value="logic">Short-circuit logic</option><option value="scope">Nested scopes</option><option value="error">Semantic errors</option><option value="syntax">Syntax error</option><option value="lex">Lexical error</option></select><button id="compile" class="primary">▶ Compile</button></div></header>
+<main><nav id="phases" aria-label="Compiler phases"></nav>
+<div class="workspace">
+<section class="pane editor-pane"><div class="pane-header"><div><span class="dot"></span> SOURCE <span class="muted mono">main.mini</span></div><button class="ghost" id="copySource">Copy</button></div><div class="editor-wrap"><div id="lines" aria-hidden="true"></div><textarea id="source" spellcheck="false" aria-label="MiniLang source code" autocomplete="off" autocapitalize="off"></textarea></div><div class="source-footer"><span id="sourceInfo"></span><span id="selectionInfo">Select a token or node to trace it.</span></div></section>
+<section class="pane result-pane"><div class="pane-header"><div id="panelTitle"></div><div id="panelActions"></div></div><div class="panel-content" id="panel"></div><div class="panel-foot"><button id="prev" class="ghost">← Previous</button><span id="stageIndex"></span><button id="next" class="ghost">Next →</button></div></section>
+</div>
+<section class="pane console"><div class="pane-header"><div>CONSOLE <span id="compileStatus"></span></div><span class="muted" id="consoleMeta"></span></div><div id="consoleBody" role="status" aria-live="polite"></div></section>
+<footer><span>MiniLang · compiler frontend + optimized IR</span><span>Reference stack VM · course ISA pending</span></footer></main>
+<script type="module">/*SCRIPT*/</script></body></html>
