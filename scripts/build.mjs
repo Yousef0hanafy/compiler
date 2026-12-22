@@ -16,7 +16,9 @@ const template=readFileSync("web/index.html","utf8");
 const css=readFileSync("web/style.css","utf8");
 const js=transform(resolve("web/app.js"));
 mkdirSync("dist",{recursive:true});
-const built=template.replace("/*STYLE*/",()=>css).replace("/*SCRIPT*/",()=>js);
+// Images go inside the page so it stays one file that works offline.
+const page=template.replace(/(src|href)="(assets\/[\w-]+\.png)"/g,(_,a,f)=>`${a}="data:image/png;base64,${readFileSync("web/"+f).toString("base64")}"`);
+const built=page.replace("/*STYLE*/",()=>css).replace("/*SCRIPT*/",()=>js);
 writeFileSync("dist/CompilerLab.html",built);
 writeFileSync("dist/index.html",built);
 console.log("Built dist/CompilerLab.html");

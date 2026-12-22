@@ -1,6 +1,7 @@
 // Reference IR interpreter for validation, not the course's target computer.
 // BigInt arithmetic intentionally leaves target word width unresolved.
 import type { IRProgram, Operand } from "./types.ts";
+import { RuntimeError } from "../runtime-error.ts";
 type Value = bigint | boolean;
 export function executeIR(program: IRProgram, maxSteps=100000): {output:string[]; steps:number; values:Record<string,string>} {
   if (!Number.isSafeInteger(maxSteps) || maxSteps < 1) throw new Error("Invalid step limit.");
@@ -25,7 +26,7 @@ export function executeIR(program: IRProgram, maxSteps=100000): {output:string[]
   function target(name:string):number {const index=labels.get(name); if(index===undefined) throw new Error("Unknown label: "+name);return index;}
   let pc=0, steps=0;
   while(pc<program.instructions.length) {
-    if(steps>=maxSteps) throw new Error("Execution step limit exceeded.");
+    if(steps>=maxSteps) throw new RuntimeError("Execution step limit exceeded.",output);
     steps++;
     const i=program.instructions[pc++];
     try {
@@ -63,7 +64,7 @@ export function executeIR(program: IRProgram, maxSteps=100000): {output:string[]
         }
       }
     } catch(error) {
-      throw new Error(`${error instanceof Error ? error.message : String(error)} at line ${i.span.line}, column ${i.span.column}`);
+      throw new RuntimeError(`${error instanceof Error ? error.message : String(error)} at line ${i.span.line}, column ${i.span.column}`,output,i.span);
     }
   }
   return {output,steps,values:Object.fromEntries(Array.from(values,([k,v])=>[k,String(v)]))};

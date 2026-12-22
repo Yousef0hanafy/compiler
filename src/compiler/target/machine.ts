@@ -1,5 +1,6 @@
 import type { Span } from "../ast/nodes.ts";
 import type { IRProgram, Operand } from "../ir/types.ts";
+import { RuntimeError } from "../runtime-error.ts";
 
 // Reference stack VM: deliberately distinct from the unspecified course ISA.
 type Op = "PUSHI"|"PUSHB"|"LOAD"|"STORE"|"ADD"|"SUB"|"MUL"|"DIV"|"MOD"|"NEG"|"NOT"|"LT"|"LE"|"GT"|"GE"|"EQ"|"NE"|"JMP"|"JZ"|"PRINT"|"HALT";
@@ -32,14 +33,16 @@ export function generateTarget(ir:IRProgram):MachineProgram{
 }
 export const formatMachine=(i:MachineInstruction)=>i.op+(i.arg===undefined?"":" "+String(i.arg));
 type Value=bigint|boolean;
-export function executeTarget(program:MachineProgram,maxSteps=100000){
+// One instruction at a time, so the workbench can show the stack and memory between steps.
+export function createMachine(program:MachineProgram){
  const stack:Value[]=[],memory=new Map<number,Value>(),output:string[]=[];
  let pc=0,steps=0,halted=false;
  const pop=()=>{const v=stack.pop();if(v===undefined)throw Error("Stack underflow");return v;};
  const int=(v:Value)=>{if(typeof v!=="bigint")throw Error("Expected int");return v;};
  const bool=(v:Value)=>{if(typeof v!=="boolean")throw Error("Expected bool");return v;};
- while(!halted){
-  if(steps++>=maxSteps)throw Error("Target execution step limit exceeded.");
+ function step(){
+  if(halted)return;
+  steps++;
   const i=program.instructions[pc++];if(!i)throw Error("Invalid program counter");
   try{
    switch(i.op){
@@ -68,7 +71,15 @@ export function executeTarget(program:MachineProgram,maxSteps=100000){
       default:throw Error("Unknown instruction");
     }}
    }
-  }catch(e){throw Error(`${e instanceof Error?e.message:String(e)} at line ${i.span.line}, column ${i.span.column}`);}
+  }catch(e){throw new RuntimeError(`${e instanceof Error?e.message:String(e)} at line ${i.span.line}, column ${i.span.column}`,output,i.span);}
  }
- return {output,steps,values:Object.fromEntries([...memory].map(([index,v])=>[program.slots[index].name,String(v)])),stackDepth:stack.length};
+ return {step,stack,memory,output,get pc(){return pc;},get steps(){return steps;},get halted(){return halted;}};
+}
+export function executeTarget(program:MachineProgram,maxSteps=100000){
+ const machine=createMachine(program);
+ while(!machine.halted){
+  if(machine.steps>=maxSteps)throw new RuntimeError("Target execution step limit exceeded.",machine.output);
+  machine.step();
+ }
+ return {output:machine.output,steps:machine.steps,values:Object.fromEntries([...machine.memory].map(([index,v])=>[program.slots[index].name,String(v)])),stackDepth:machine.stack.length};
 }
