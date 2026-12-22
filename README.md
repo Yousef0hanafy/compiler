@@ -19,15 +19,11 @@ Open `dist/CompilerLab.html` in a modern desktop browser. It embeds the compiler
 
 ## Workbench features
 - **Compiler:** seven stages with coloured source, marked errors, saved code and share links.
-- **DFA:** follow any token through a DFA of the token rules (Lexer stage). The lexer itself is hand-written; a test checks that both agree.
 - **Trees:** AST and parse tree drawn with branches (Parser stage).
 - **Step by step:** run the stack VM one instruction at a time, forwards or backwards (Execution stage).
-- **Grammar lab:** for any context-free grammar: derivations, parse trees, ambiguity, FIRST and FOLLOW, LL(1) table and steps, and left-recursion removal. Strings are limited to 40 symbols.
 - Dark and light themes.
 
 ## Structure
-- src/grammar/: grammar tools used by the Grammar lab.
-- src/compiler/lexer/dfa.ts: the token rules as a DFA.
 - docs/language-spec.md: language grammar, rules and semantics.
 - src/compiler/lexer/: token types and tokenizer.
 - src/compiler/ast/nodes.ts: AST types and source spans.

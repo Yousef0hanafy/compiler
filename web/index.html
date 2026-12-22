@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>CompilerLab — MiniLang Workbench</title><meta name="description" content="See every stage of a compiler: tokens, parse tree, semantic checks, intermediate code, optimization and execution."><link rel="icon" type="image/png" href="assets/icon.png"><script>try{if(localStorage.getItem("compilerlab.theme")==="light")document.documentElement.dataset.theme="light"}catch{}</script><style>/*STYLE*/</style></head>
 <body>
 <header class="top"><div class="brand"><img class="mark" src="assets/mark.png" alt="" width="58" height="40"><div><h1><img class="wordmark" src="assets/wordmark.png" alt="CompilerLab" width="146" height="24"></h1><small>MiniLang Workbench</small></div></div>
-<nav class="views" aria-label="Sections"><button id="tab-compiler">Compiler</button><button id="tab-grammar">Grammar lab</button><button id="tab-about">About</button></nav>
+<nav class="views" aria-label="Sections"><button id="tab-compiler">Compiler</button><button id="tab-about">About</button></nav>
 <div class="top-actions"><button id="theme" class="ghost">Light</button><div id="programTools"><select id="example" aria-label="Load program"><option value="" hidden>Shared program</option><option value="mine" id="mine">My code</option><option value="basic">Arithmetic</option><option value="loop">Control flow</option><option value="logic">Short-circuit logic</option><option value="scope">Nested scopes</option><option value="error">Semantic errors</option><option value="syntax">Syntax error</option><option value="lex">Lexical error</option><option value="runtime">Run-time error</option></select><button id="compile" class="primary">▶ Compile</button></div></div></header>
 <main><div id="view-compiler"><nav id="phases" class="phases" aria-label="Compiler phases"></nav>
 <div class="workspace">
@@ -11,15 +11,6 @@
 </div>
 <section class="pane console"><div class="pane-header"><div>CONSOLE <span id="compileStatus"></span></div><span class="muted" id="consoleMeta"></span></div><div id="consoleBody" role="status" aria-live="polite"></div></section>
 </div>
-<div id="view-grammar" hidden><div class="workspace lab">
-<section class="pane"><div class="pane-header"><div><span class="dot"></span> GRAMMAR</div><select id="grammarSample" aria-label="Load grammar"></select></div><div class="lab-form">
-<label for="grammarText">Rules</label><textarea id="grammarText" rows="9" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-<div class="inline-control"><button id="addArrow" class="ghost" aria-label="Insert an arrow">→</button><button id="addEpsilon" class="ghost" aria-label="Insert epsilon, the empty string">ε</button><span id="labTools"></span></div>
-<p class="hint">One rule per line. <code>-></code> works as an arrow, <code>|</code> separates choices, and the first rule is the start. Put spaces between words such as <code>if</code> and <code>id</code>.</p>
-<label for="grammarInput">String to derive</label><input id="grammarInput" spellcheck="false" autocomplete="off" autocapitalize="off">
-<div id="labNotes" role="status"></div></div></section>
-<section class="pane"><div class="pane-header"><div id="labTabs" class="inline-control"></div></div><div class="panel-content" id="labPanel"></div></section>
-</div></div>
 <div id="view-about" hidden><section class="pane about">
 <img src="assets/icon.png" alt="" width="72" height="72"><h2>About CompilerLab</h2>
 <p>CompilerLab shows every stage of a compiler for MiniLang, a small language with integers, booleans, <code>if</code>, <code>while</code> and <code>print</code>. The compiler is written from scratch in TypeScript, without compiler libraries, and runs entirely in your browser.</p>

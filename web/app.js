@@ -8,9 +8,7 @@ import {generateTarget,formatMachine,executeTarget} from "../src/compiler/target
 import {executeIR} from "../src/compiler/ir/interpreter.ts";
 import {astView,parseView,countNodes} from "./tree.ts";
 import {$,el,append,button,toggle,select,table as plainTable,drawTree,zoomBar,keepFocus} from "./dom.js";
-import {renderDfa} from "./dfa-view.js";
 import {renderStepper,stopPlaying} from "./stepper-view.js";
-import {initLab,openLab} from "./grammar-lab.js";
 import {colorize,visibleRange} from "./highlight.ts";
 import {encodeSource,decodeSource} from "./share.ts";
 
@@ -29,7 +27,7 @@ const phases=["Lexer","Parser","Semantic","IR","Optimizer","Target","Execution"]
 const SOURCE_LIMIT=25000, TREE_LIMIT=1500, OUTPUT_LINES=500;
 let stage=0, result={}, dirty=true, treeMode="ast", selection=null, execution=null;
 let treePart="all", treeShort=true, treeZoom=null, errors=[], compileErrors=[], traced=null;
-let lexMode="tokens", dfaToken=0, stepMode=false, stepShown=false;
+let stepMode=false, stepShown=false;
 const table=(headers,rows,cls="")=>plainTable(headers,rows,cls,trace);
 function trace(node,span){
   if(!span||!Number.isFinite(span.start))return node;
@@ -178,12 +176,6 @@ function draw(){
 function heading(title,desc){panel.append(el("h2","",title),el("p","lead",desc));}
 function stats(items){const s=el("div","stats");items.forEach(([name,value,cls])=>s.append(append(el("div","stat"),el("span","",name),el("strong",cls,value))));return s;}
 function renderLexer(){
- const modes=el("div","inline-control");
- [["tokens","Tokens"],["dfa","DFA"]].forEach(([m,name])=>modes.append(toggle(name,lexMode===m,()=>{lexMode=m;render();})));$("panelActions").append(modes);
- if(lexMode==="dfa"){
-  heading("Lexical analysis as a DFA","Choose a token and follow it character by character, from q0 to the state that accepts it.");
-  renderDfa(panel,source.value,result.tokens,dfaToken,i=>{dfaToken=i;render();const t=result.tokens[i];follow(t);},trace);return;
- }
  heading("Lexical analysis","Source characters are classified into tokens. Select any row to locate it in the editor.");
  panel.append(stats([["Tokens",result.tokens.length-1],["Token categories",new Set(result.tokens.filter(t=>t.type!=="EOF").map(t=>t.type)).size]]));
  panel.append(table(["#","Lexeme","Token type","Line:Col"],result.tokens.map((t,i)=>({cells:[i,el("code","mono token-"+t.type,t.lexeme||"EOF"),el("span","tag",t.type),t.line+":"+t.column],span:t}))));
@@ -203,7 +195,6 @@ function renderParser(){
  heading("Syntax analysis",treeMode==="ast"?"The AST keeps only the meaning: each operator sits above its operands.":"The parse tree shows how the grammar rules produce every token.");
  const modes=el("div","inline-control");
  [["ast","AST"],["cst","Parse tree"]].forEach(([m,name])=>modes.append(toggle(name,treeMode===m,()=>{treeMode=m;treeZoom=null;render();})));
- modes.append(button("FIRST & FOLLOW",()=>{show("grammar");openLab("minilang","sets");}));
  $("panelActions").append(modes);
  const parts=[["all","Whole program"],...result.ast.statements.map((s,i)=>[String(i),`Line ${s.span.line}: ${source.value.slice(s.span.start,s.span.end).split("\n")[0].slice(0,34)}`])];
  const bar=append(el("div","tree-bar"),select("Part of the program to draw",parts,treePart,v=>{treePart=v==="all"?"all":+v;treeZoom=null;render();}));
@@ -278,19 +269,19 @@ function renderExecution(){
  panel.append(stats([["Original steps",before.steps],["Optimized steps",after.steps],["VM steps",vm.steps],["Output",match?"Matches":"Differs",match?"good":"bad"]]));
  panel.append(el("h3","","Program output"),output,el("h3","","Final variable values"),table(["Name","Slot","Before","After"],result.ir.slots.filter(s=>s.sourceName!==undefined).map(s=>({cells:[s.sourceName,s.name,before.values[s.name]??"—",after.values[s.name]??"—"]}))));
 }
-const VIEWS=["compiler","grammar","about"];
+const VIEWS=["compiler","about"];
 function show(name){
  if(name!=="compiler")stopPlaying();
  VIEWS.forEach(v=>{$("view-"+v).hidden=v!==name;$("tab-"+v).setAttribute("aria-current",v===name?"page":"false");});
  $("programTools").hidden=name!=="compiler";
 }
-VIEWS.forEach(v=>{$("tab-"+v).onclick=()=>{show(v);if(v==="grammar")openLab();else if(v==="compiler")render();};});
+VIEWS.forEach(v=>{$("tab-"+v).onclick=()=>{show(v);if(v==="compiler")render();};});
 function theme(name){
  if(document.documentElement)document.documentElement.dataset.theme=name;
  $("theme").textContent=name==="light"?"Dark":"Light";$("theme").setAttribute("aria-label",`Switch to ${name==="light"?"dark":"light"} theme`);
  $("theme").onclick=()=>{const next=name==="light"?"dark":"light";store.set("theme",next);theme(next);};
 }
 theme(store.get("theme")==="light"?"light":"dark");
-initLab(store);show("compiler");
+show("compiler");
 $("mine").disabled=mine===null;
 if(!openLink()){const last=store.get("open");open(last==="mine"&&mine!==null||Object.hasOwn(examples,last??"")?last:"basic");}

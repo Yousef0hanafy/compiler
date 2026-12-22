@@ -31,7 +31,6 @@ const find=(n,txt)=>n.tagName==="button"&&n.textContent.includes(txt)?n:n.childr
 assert.match(get("consoleBody").textContent,/Compiled successfully/);
 tab(1);const nodes=()=>all(get("panel")).filter(n=>n.tagName==="text").map(n=>n.textContent);
 assert.deepEqual(nodes(),["program","int =","int =","int =","print","x","5","y","3","result","+","result","x","*","y","2"]);
-tab(0);find(get("panelActions"),"DFA").click();assert.match(get("panel").textContent,/q0iq1nq1tq1accepts KEYWORD/);find(get("panelActions"),"Tokens").click();tab(1);
 find(get("panelActions"),"Parse tree").click();assert.ok(nodes().includes("printStmt")&&!nodes().includes("logicalOr"));
 find(get("panel"),"Skip single steps").click();assert.ok(nodes().includes("logicalOr"));
 tab(2);assert.match(get("panel").textContent,/Symbol table/);
@@ -43,8 +42,6 @@ for(const [example,pattern] of [["error",/not declared/],["syntax",/Expected ';'
  get("example").value=example;get("example").onchange();assert.match(get("panel").textContent,pattern);
  assert.ok(all(get("colors")).some(n=>n.className.includes("c-error")));
 }
-get("example").value="error";get("example").onchange();tab(0);find(get("panelActions"),"DFA").click();find(get("panel"),"Token →").click();
-assert.ok(all(get("colors")).some(n=>n.className.includes("c-error")));find(get("panelActions"),"Tokens").click();
 get("example").value="runtime";get("example").onchange();tab(6);find(get("panelActions"),"Run VM").click();
 assert.match(get("panel").textContent,/Division by zero at line 5.*Output before the error5/);
 get("example").value="basic";get("example").onchange();tab(0);
@@ -57,9 +54,6 @@ tab(5);assert.match(get("panel").textContent,/Reference stack VM ISA/);
 tab(6);find(get("panelActions"),"Step by step").click();assert.match(get("panel").textContent,/Step 1 · PUSHI 99: Push the value 99/);
 for(let i=0;i<3;i++)find(get("panel"),"Next").click();assert.match(get("panel").textContent,/Finished after 3 steps.*99/);
 find(get("panel"),"Back").click();assert.match(get("panel").textContent,/Step 3 · HALT: Stop the program.Line 1: print\(99\);/);
-tab(1);find(get("panelActions"),"FIRST").click();assert.equal(get("view-compiler").hidden,true);assert.match(get("labPanel").textContent,/elsePartelse  ε/);
-get("grammarSample").value="prefix";get("grammarSample").onchange();find(get("labTabs"),"Derivation").click();assert.match(get("labPanel").textContent,/exactly one parse tree/);
-get("grammarText").value="S -> a";get("grammarText").events.input.forEach(fn=>fn());
-get("grammarSample").value="ll1";get("grammarSample").onchange();get("grammarSample").value="mine";get("grammarSample").onchange();assert.equal(get("grammarText").value,"S -> a");
+get("tab-about").onclick();assert.equal(get("view-compiler").hidden,true);assert.equal(get("view-about").hidden,false);
 get("tab-compiler").onclick();assert.equal(get("view-compiler").hidden,false);
 console.log("Standalone UI module integration checks passed (DOM harness; not a real browser).");
